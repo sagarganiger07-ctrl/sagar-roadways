@@ -1,0 +1,23 @@
+{"brand":"Sagar Roadways","route":{"from":"Bengaluru","to":"Goa","from_code":"BLR","to_code":"GOI","km":560,"boarding":"Majestic"},
+"buses":[
+{"id":"vayu","name":"Vayu","length":12.4,"axles":2,"pattern":"wave","layout":"seat22","ui":"#0b7f88",
+ "paint":{"base":"#eef2ef","base2":"#ffffff","accent":"#17b3b0","mid":"#0a8791","dark":"#07545f","trim":"#ff8a3d","letter":"#07545f","name":"#f2701d"},
+ "cabin":{"wall":"#e9e6dd","seat":"#1f8f95","seat2":"#0c5660","curtain":"#17858c","bed":"#f0e6d2","floor":"#ffffff","led":"#bff4ff"},
+ "bays":[-2.0,-0.4,1.2,2.7],"letter_h":0.32,"letter_x":0.95,"letter_z":1.46,"depart":"20:15"},
+{"id":"bijli","name":"Bijli","length":12.4,"axles":2,"pattern":"bolt","layout":"seat21","ui":"#4d6b12",
+ "paint":{"base":"#2b3036","base2":"#454c54","accent":"#c4f135","mid":"#8fc31f","dark":"#15181b","trim":"#f4f7ea","letter":"#f4f7ea","name":"#c4f135"},
+ "cabin":{"wall":"#d9dcdb","seat":"#3a4148","seat2":"#b6e02f","curtain":"#4b545c","bed":"#e8e8e0","floor":"#c9c3bb","led":"#e2ff8a"},
+ "bays":[-2.0,-0.4,1.2,2.7],"letter_h":0.32,"letter_x":0.75,"letter_z":1.46,"depart":"21:00"},
+{"id":"neela","name":"Neela","length":14.6,"axles":3,"pattern":"swoop","layout":"mixed","ui":"#1c47c4",
+ "paint":{"base":"#0c2168","base2":"#0a1a50","accent":"#1f5cf0","mid":"#1748cf","dark":"#07133e","trim":"#f2b632","letter":"#ffffff","name":"#f2b632"},
+ "cabin":{"wall":"#efdcc6","seat":"#8b84a8","seat2":"#2a3a86","curtain":"#21358f","bed":"#efdfc0","floor":"#ffffff","led":"#ffd9a0"},
+ "bays":[-1.9,-0.1,1.7,3.5],"letter_h":0.36,"letter_x":1.0,"letter_z":1.40,"depart":"21:30"},
+{"id":"agni","name":"Agni","length":14.6,"axles":3,"pattern":"flame","layout":"sleeper21","ui":"#c0182a",
+ "paint":{"base":"#17120f","base2":"#0d0b0b","accent":"#d3162a","mid":"#f0561d","dark":"#0d0b0b","trim":"#ffb52e","letter":"#ffffff","name":"#ff5a33"},
+ "cabin":{"wall":"#e6d8d2","seat":"#8c2731","seat2":"#3a1216","curtain":"#8f1524","bed":"#f2e4cb","floor":"#e6d0be","led":"#ffc59a"},
+ "bays":[-1.9,-0.1,1.7,3.5],"letter_h":0.36,"letter_x":1.0,"letter_z":1.46,"depart":"22:00"},
+{"id":"raja","name":"Raja","length":14.6,"axles":3,"pattern":"jali","layout":"suite11","ui":"#6d2a86",
+ "paint":{"base":"#4d1a66","base2":"#37104c","accent":"#7c3a99","mid":"#5d2378","dark":"#260a37","trim":"#e2b04a","letter":"#fff3d6","name":"#e9bb58"},
+ "cabin":{"wall":"#f1e6d6","seat":"#5d2378","seat2":"#c9983f","curtain":"#5a1f78","bed":"#f8efdd","floor":"#e0c0a0","led":"#ffd58c"},
+ "bays":[-1.9,-0.1,1.7,3.5],"letter_h":0.36,"letter_x":1.0,"letter_z":1.44,"depart":"22:30"}
+]}

@@ -1,0 +1,10 @@
+# made by the scripts
+build/
+godot/.godot/
+blender/*.blend
+blender/*.blend1
+blender/log_*
+blender/loading/
+__pycache__/
+# local Python with Blender
+tools/venv/

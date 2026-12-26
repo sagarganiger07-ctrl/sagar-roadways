@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sagar Roadways: overnight buses from Bengaluru to Goa</title>
+<meta name="description" content="Walk through five Sagar Roadways coaches in 3D, sit in any seat, and book the one with the view you like.">
+<meta name="theme-color" content="#e9a873">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/SagarBlock.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="loading/coast.webp" as="image" fetchpriority="high">
+<link rel="stylesheet" href="style.css">
+$GODOT_HEAD_INCLUDE
+</head>
+<body data-mode="loading">
+<canvas id="canvas" tabindex="-1" aria-label="3D view of the bus. Drag to look around."></canvas>
+<div id="dip"></div>
+
+<header>
+  <a class="brand" href="#" id="home" aria-label="Sagar Roadways, back to all buses">Sagar Roadways</a>
+  <div class="route" id="route">
+    <span id="routeText"></span>
+    <label class="date"><span class="sr">Travel date</span><select id="date"></select></label>
+  </div>
+  <div class="where" id="where"></div>
+  <nav>
+    <button class="chip" id="ride" aria-pressed="false">Start driving</button>
+    <button class="chip" id="sound" aria-pressed="false">Sound off</button>
+    <button class="chip" id="trips">My trips</button>
+  </nav>
+</header>
+
+<button class="arrow prev" id="prev" aria-label="Previous bus"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button class="arrow next" id="next" aria-label="Next bus"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+
+<main>
+  <section class="panel hero-panel" id="hero" aria-live="polite">
+    <div class="top">
+      <div class="pitch"><h1 id="tag"></h1><p id="desc"></p></div>
+      <div class="tabs" id="tabs" role="tablist" aria-label="Choose a bus"></div>
+      <button class="go" id="enter"></button>
+    </div>
+    <dl id="facts"></dl>
+  </section>
+
+  <section class="panel aisle-panel" id="aisle">
+    <div class="plan">
+      <div class="planhead">
+        <div class="seg" id="deckSeg" role="group" aria-label="Deck"><button data-deck="lower">Lower deck</button><button data-deck="upper">Upper deck</button></div>
+        <div class="seg" id="viewSeg" role="group" aria-label="View"><button data-view="aisle">Walk inside</button><button data-view="top">From above</button></div>
+        <ul class="key"><li class="free">Free</li><li class="taken">Booked</li><li class="mine">Yours</li></ul>
+      </div>
+      <div id="map"></div>
+      <label class="walk"><span>Rear</span><input type="range" id="walk" min="0" max="1" step="0.005" aria-label="Walk along the aisle"><span>Front</span></label>
+    </div>
+    <div class="basket">
+      <p id="picked"></p>
+      <div class="sum"><strong id="total"></strong><button class="go" id="continue">Continue</button></div>
+      <button class="quiet" id="leave">Back outside</button>
+    </div>
+  </section>
+
+  <section class="seatcard" id="seatcard">
+    <div class="ticket" id="pass"></div>
+    <div class="row"><button class="go" id="book"></button><button class="chip solid" id="add">Add and pick more</button></div>
+    <div class="row"><button class="chip" id="toAisle">Back to the aisle</button><button class="chip" id="nextBus"></button></div>
+  </section>
+</main>
+
+<footer>Questions? <a href="mailto:sagarganiger07@gmail.com">sagarganiger07@gmail.com</a></footer>
+
+<div class="hint" id="hint" role="status"></div>
+
+<dialog id="checkout"><form method="dialog" id="form"></form></dialog>
+<dialog id="mytrips"><div id="tripList"></div></dialog>
+
+<div id="loader">
+  <div class="coast"></div>
+  <div class="coach" id="coach" style="--bw:0.5469;--bb:0.1125;--ba:1050/864"><img src="loading/coach.webp" alt=""><span class="wheel" style="left:73.333%;top:87.847%;width:8.000%"><img src="loading/wheel0.webp" alt=""></span><span class="wheel" style="left:23.619%;top:87.847%;width:8.000%"><img src="loading/wheel1.webp" alt=""></span></div>
+  <div class="mark">Sagar Roadways</div>
+  <div class="status"><div class="road"><i id="bar"></i></div><p id="loadText">Bringing the buses round</p></div>
+</div>
+<noscript>This site needs JavaScript to show the buses in 3D.</noscript>
+
+<script src="app.js"></script>
+<script src="$GODOT_URL"></script>
+<script>
+window.sagar.boot($GODOT_CONFIG);
+</script>
+</body>
+</html>
