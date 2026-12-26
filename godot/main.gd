@@ -616,7 +616,7 @@ func _paint_markers() -> void:
 			m.shader = load("res://shaders/marker.gdshader")
 			m.set_shader_parameter("size", pm.size)
 			m.set_shader_parameter("color", {"free": Color("#2fe08a"), "taken": Color("#e2483d"), "mine": Color("#ffc53a")}[st])
-			m.set_shader_parameter("fill", {"free": 0.30, "taken": 0.16, "mine": 0.62}[st])
+			m.set_shader_parameter("fill", {"free": 0.30, "taken": 0.16, "mine": 0.92}[st])
 			m.set_shader_parameter("pulse", 1.0 if st == "free" else 0.0)
 			marker_mats[key] = m
 		mi.material_override = marker_mats[key]
@@ -768,9 +768,9 @@ func _process(dt: float) -> void:
 			var need: float = b2.length + 1.4 if not tall else 4.0
 			var hgt: float = maxf((b2.length + 1.4) / 2.0 / tan(deg_to_rad(20.0)) / maxf(asp, 0.01), 3.6 / tan(deg_to_rad(20.0)) * 0.5 / (1.0 - panel * 1.5))
 			if tall:
-				hgt = maxf(need / 2.0 / tan(deg_to_rad(20.0)) / asp, (b2.length + 1.0) / 2.0 / tan(deg_to_rad(20.0)) / (1.0 - panel))
+				hgt = maxf(need / 2.0 / tan(deg_to_rad(20.0)) / asp, (b2.length + 1.0) / 2.0 / tan(deg_to_rad(20.0)) / (0.84 - panel))
 			cam.fov = lerpf(cam.fov, 40.0, slowk)
-			var shift := tan(deg_to_rad(20.0)) * hgt * (panel - 0.06)
+			var shift := tan(deg_to_rad(20.0)) * hgt * (panel - (0.16 if tall else 0.06))      # on phones the header covers the top 16%
 			var centre := Vector3(-0.8, 0, LANE)
 			pos = pos.lerp(centre + Vector3(0, hgt + 2.0, 0) + (Vector3(-shift, 0, 0) if tall else Vector3(0, 0, shift)), slowk)
 			cam.position = pos

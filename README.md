@@ -29,4 +29,10 @@ bash tools/build.sh                      # export the site to build/
 python -m http.server 8795 -d build      # then open http://localhost:8795
 ```
 
+Test it with Selenium in Chrome, at computer and phone size (`pip install selenium` first):
+
+```bash
+python tests/test_site.py
+```
+
 `bash blender/bake_all.sh` rebuilds the coaches. The finished site is on the `gh-pages` branch.

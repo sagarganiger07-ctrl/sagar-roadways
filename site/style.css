@@ -100,7 +100,7 @@ dd sup{font-size:10px;font-weight:600;margin-left:2px}
 #map .hull{fill:rgba(0,0,0,.26);stroke:rgba(255,255,255,.3);stroke-width:.03}
 #map g[role=button]{cursor:pointer}
 #map rect.s{fill:var(--c);transition:fill .2s}
-#map .taken{cursor:not-allowed}
+#map .taken,#map .own{cursor:not-allowed}
 #map .taken rect.s{fill:none;pointer-events:all;stroke:var(--c);stroke-width:.035;opacity:.85}
 #map g:not(.taken):hover rect.s,#map g.hot rect.s{fill:#fff}
 #map text{font:600 .2px Inter;fill:#12201a;text-anchor:middle;dominant-baseline:central;pointer-events:none}
@@ -167,14 +167,15 @@ dialog .ticket{margin:16px 0 8px;box-shadow:0 0 0 1.5px #d9c8ab;background:#fffa
 #loader{--w:max(100vw,177.8vh);position:fixed;inset:0;overflow:hidden;background:#7c879f;transition:opacity .8s;z-index:9}
 #loader.gone{opacity:0;pointer-events:none}
 .coast{position:absolute;left:50%;bottom:0;width:var(--w);aspect-ratio:16/9;margin-left:calc(var(--w)/-2);background:url(loading/coast.webp) 50% 100%/100% 100%}
-.coach{position:absolute;left:0;width:calc(var(--w)*var(--bw));bottom:calc(var(--w)*var(--bb));aspect-ratio:var(--ba);transform:translateX(-100%);will-change:transform}
+.coach{position:absolute;left:0;width:calc(var(--w)*var(--bw));bottom:calc(var(--w)*var(--bb));aspect-ratio:var(--ba);transform:translateX(calc(50vw - 50%));will-change:transform}
+.coach:not(.on){visibility:hidden}
 .coach>img{position:absolute;width:100%;height:100%}
 .wheel{position:absolute;overflow:hidden;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%}
 .wheel img{position:absolute;left:0;top:0;height:100%;width:2400%;max-width:none}
 .mark{position:absolute;inset:17vh 0 auto;text-align:center;color:#fff;text-shadow:0 2px 26px rgba(40,30,50,.45);font:clamp(46px,9vw,112px)/1 "Sagar Block"}
 .status{position:absolute;left:50%;bottom:max(28px,5vh);transform:translateX(-50%);width:min(420px,78vw);text-align:center}
 .road{height:3px;border-radius:9px;background:rgba(255,255,255,.28);position:relative;margin-bottom:12px}
-#bar{position:absolute;inset:0 auto 0 0;width:0;background:#fff;border-radius:9px;transition:width .6s}
+#bar{position:absolute;inset:0;background:#fff;border-radius:9px;transform:scaleX(0);transform-origin:left;transition:transform .6s}
 #loader p{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 @media (max-aspect-ratio:1/1){#loader{--w:215vw}.coast{-webkit-mask:linear-gradient(transparent,#000 30%);mask:linear-gradient(transparent,#000 30%)}.mark{inset:22vh 0 auto}}
 @media (prefers-reduced-motion:reduce){}
