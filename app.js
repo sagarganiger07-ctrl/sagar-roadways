@@ -37,6 +37,8 @@ function takenFor(b) {   // sample occupancy, the same every time for one bus an
   store.get().filter(x => x.bus === b.id && x.date === date).forEach(x => x.seats.forEach(i => t.add(i)));
   return t;
 }
+// seats this visitor has booked on this bus and date
+const yours = () => new Set(store.get().filter(t => t.bus === bus.id && t.date === date).flatMap(t => t.seats));
 function hint(t, ms = 3200) { const h = $("#hint"); h.textContent = t; h.classList.add("on"); clearTimeout(hintTimer); hintTimer = setTimeout(() => h.classList.remove("on"), ms); }
 function what(s) {
   const side = s.window ? "Window" : "Aisle";
@@ -74,10 +76,11 @@ function drawMap() {
   const [x0, x1] = bus.span, W = x1 - x0 + 2.1, H = 2.66;
   let s = `<svg viewBox="0 0 ${W.toFixed(2)} ${H}" role="group" aria-label="${deck === "upper" ? "Upper" : "Lower"} deck seat map, front of the bus on the right">
     <path class="hull" d="M.25 .03H${W - .75}Q${W - .05} .03 ${W - .04} ${H / 2}Q${W - .05} ${H - .03} ${W - .75} ${H - .03}H.25Q.03 ${H - .03} .03 ${H - .25}V.25Q.03 .03 .25 .03z"/>`;
+  const own = yours();
   for (const q of bus.seats.filter(q => q.deck === deck)) {
-    const st = picks.includes(q.id) ? "mine" : taken.has(q.id) ? "taken" : "free", berth = q.kind !== "seat";
+    const st = picks.includes(q.id) || own.has(q.id) ? "mine" : taken.has(q.id) ? "taken" : "free", berth = q.kind !== "seat";
     const w = berth ? q.l - .12 : .58, h = Math.min(q.w - .05, .8), x = q.x - x0 + .1 - (berth ? .36 : .3), y = H / 2 - q.y - h / 2;
-    s += `<g class="${st}" role="button" tabindex="0" data-id="${q.id}" aria-label="${what(q)} ${q.id}, ${st === "free" ? rupee(q.price) : st === "mine" ? "picked" : "booked"}"><rect class="s" x="${x.toFixed(3)}" y="${y.toFixed(3)}" width="${w.toFixed(3)}" height="${h.toFixed(3)}" rx=".1"/><text x="${(x + w / 2).toFixed(3)}" y="${(y + h / 2).toFixed(3)}">${q.id}</text></g>`;
+    s += `<g class="${st}${own.has(q.id) ? " own" : ""}" role="button" tabindex="0" data-id="${q.id}" aria-label="${what(q)} ${q.id}, ${st === "free" ? rupee(q.price) : own.has(q.id) ? "booked, yours" : st === "mine" ? "picked" : "booked"}"><rect class="s" x="${x.toFixed(3)}" y="${y.toFixed(3)}" width="${w.toFixed(3)}" height="${h.toFixed(3)}" rx=".1"/><text x="${(x + w / 2).toFixed(3)}" y="${(y + h / 2).toFixed(3)}">${q.id}</text></g>`;
   }
   s += `<circle class="you" id="you" r=".1" cy="${H / 2 + (bus.layout === "seat22" || bus.layout === "suite11" ? 0 : -.22)}"/></svg>`;
   const m = $("#map"), keep = m.scrollLeft, had = m.dataset.of === bus.id;
@@ -114,7 +117,7 @@ function drawSeat() {
 function drawWhere() { $("#where").innerHTML = `<b>${bus.name}</b><span>${COPY[bus.id].coach}</span>`; }
 
 /* ------------------------------------------------ actions */
-function pushSeats() { const map = {}; taken.forEach(i => map[i] = "taken"); picks.forEach(i => map[i] = "mine"); say({ cmd: "seats", map }); }
+function pushSeats() { const map = {}; taken.forEach(i => map[i] = "taken"); yours().forEach(i => map[i] = "mine"); picks.forEach(i => map[i] = "mine"); say({ cmd: "seats", map }); }
 function choose(id, tell = true) {
   if (!ready || entering) return;
   if (bus && id === bus.id && !tell) return;
@@ -126,6 +129,7 @@ const step = d => choose(buses[(buses.indexOf(bus) + d + buses.length) % buses.l
 function enter() { if (entering || mode !== "hero") return; entering = true; walk = .06; view = "aisle"; deck = "lower"; pushSeats(); setMode("fly"); say({ cmd: "enter" }); }
 function sit(id) {
   if (!seatOf(id)) return;
+  if (yours().has(id)) return hint(`${id} is your seat. To change it, cancel the trip in My trips.`, 4200);
   if (taken.has(id)) return hint(`${id} is already booked. Green seats are free.`);
   seatId = id; deck = seatOf(id).deck; say({ cmd: "aisle", deck }); say({ cmd: "sit", id });
 }
@@ -203,32 +207,27 @@ function onStage(json) {
       document.querySelectorAll("#map .hot").forEach(g => g.classList.remove("hot"));
       if (!m.id) { $("#hint").classList.remove("on"); break; }
       $(`#map g[data-id="${m.id}"]`)?.classList.add("hot"); const s = seatOf(m.id);
-      hint(taken.has(m.id) ? `${m.id} is booked` : `${what(s)} ${m.id}, ${rupee(s.price)}`, 2500); break;
+      hint(yours().has(m.id) ? `${m.id} is your seat` : taken.has(m.id) ? `${m.id} is booked` : `${what(s)} ${m.id}, ${rupee(s.price)}`, 2500); break;
     }
   }
 }
 const coach = $("#coach"), still = matchMedia("(prefers-reduced-motion:reduce)").matches;
 let shown = -1;
-function progress(p) {      // the coach pulls in from the left and stops mid-road when loading is done
-  if (!coach || p <= shown) return;
-  shown = p; $("#bar").style.width = Math.round(p * 100) + "%";
-  const w = coach.offsetWidth, now = new DOMMatrix(getComputedStyle(coach).transform).m41;
-  const stop = p * innerWidth / 2 - (1 - p / 2) * w;
-  coach.style.transform = `translateX(calc(${(p * 50).toFixed(1)}vw - ${(100 - p * 50).toFixed(1)}%))`;
-  if (still || stop - now < 2) return;
-  // Wheels roll exactly as far as the coach moves. Slow enough that no frame turns them more than 15 degrees.
-  const wheels = [...coach.querySelectorAll(".wheel img")], r = wheels[0].parentNode.offsetWidth / 2 * .98, turn = (stop - now) / r;
-  const duration = Math.max(500, turn / 7.8 * 1000), n = Math.ceil(duration / 1000 * 60);
-  const at = i => now + (stop - now) * (1 - (1 - i / n) ** 2), roll = [], move = [];
-  for (let i = 0; i <= n; i++) {
-    const f = ((Math.round((at(i) + w) / r / Math.PI * 12) % 24) + 24) % 24;
-    move.push({ transform: `translateX(${at(i).toFixed(2)}px)` });
-    roll.push({ transform: `translateX(${(-f / 24 * 100).toFixed(4)}%)`, easing: "step-end" });
-  }
+function progress(p) { if (p > shown) { shown = p; $("#bar").style.transform = `scaleX(${p.toFixed(3)})`; } }
+function drive() {
+  // The coach drives past again and again until the site is ready. It never waits for the download, and the browser runs
+  // these two endless animations by itself, so they keep going while the page is busy starting the 3D engine.
+  const wheels = [...coach.querySelectorAll(".wheel img")], w = coach.offsetWidth, r = wheels[0].parentNode.offsetWidth / 2 * .98;
+  const turn = 2 * Math.PI / 7.8 * 1000, duration = (innerWidth + w) / (2 * Math.PI * r) * turn;    // wheels roll exactly as far as the coach moves
+  const old = coach.getAnimations()[0], at = old ? old.effect.getComputedTiming().progress : .12;   // keep its place when the window changes size
   for (const a of coach.getAnimations({ subtree: true })) a.cancel();
-  coach.animate(move, duration);
-  for (const x of wheels) x.animate(roll, { duration, fill: "forwards" });
+  coach.animate([{ transform: "translateX(-100%)" }, { transform: "translateX(100vw)" }], { duration, iterations: Infinity }).currentTime = at * duration;
+  for (const x of wheels) x.animate([{ transform: "none" }, { transform: "translateX(-100%)" }], { duration: turn, iterations: Infinity, easing: "steps(24)" });
 }
+Promise.allSettled([...coach.querySelectorAll("img")].map(i => i.decode())).then(() => {      // body and wheels appear together
+  if (!still) { drive(); addEventListener("resize", () => coach.isConnected && drive()); }
+  coach.classList.add("on");
+});
 
 /* ------------------------------------------------ start */
 window.sagar = {
@@ -260,6 +259,7 @@ window.sagar = {
       await new Engine(config).startGame({ onProgress: (a, b) => b > 0 && progress(.78 * a / b) });
     } catch (e) {
       console.error(e);
+      coach.getAnimations({ subtree: true }).forEach(a => a.pause());
       $("#loadText").textContent = e.message === "webgl" ? "Your browser can't show 3D here. Turn on hardware acceleration or try the latest Chrome, Edge or Firefox." : "The buses didn't load. Check your connection and refresh the page.";
     }
   },
