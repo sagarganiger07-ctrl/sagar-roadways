@@ -1,5 +1,5 @@
-"""Ray-traces the real bus side-on for the loading screen, with 8 wheel positions. usage: loading.py <id>
-Writes loading/bus.png (body) and loading/w0..7.png (same frame, wheels turned 4.5 degrees each)."""
+"""Ray-traces the real bus side-on for the loading screen, with 24 wheel positions. usage: loading.py <id>
+Writes loading/bus.png (body) and loading/w0..23.png (same frame, wheels turned 15 degrees each)."""
 import bpy, os, sys, math, json
 from mathutils import Vector
 HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.join(HERE,'..'); TEX=os.path.join(ROOT,'godot','tex'); bid=sys.argv[1]; OUT=os.path.join(HERE,'loading'); os.makedirs(OUT,exist_ok=True)
@@ -8,6 +8,7 @@ bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE,bid+'.blend')); SC=bpy.conte
 keep={n:bpy.data.objects[n] for n in('shell','details','wheel','cabin')}
 for o in list(bpy.data.objects):
     if o not in keep.values(): bpy.data.objects.remove(o)
+from wheelmarks import mark; mark(keep['wheel'])
 def nodes(m): m.use_nodes=True; return m.node_tree,next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
 glow=dict(headlight=14,drl=16,tail=5,amber=6,led=5)
 for m in bpy.data.materials:
@@ -40,6 +41,6 @@ R.border_min_x=.2; R.border_max_x=.8; R.border_min_y=px(-.1); R.border_max_y=px(
 from bpy_extras.object_utils import world_to_camera_view as wc
 V=lambda v:tuple(wc(SC,cam,Vector(v)))[:2]
 bpy.context.view_layer.update(); json.dump(dict(size=[RX,RY],wheels=[V((x,-I['wheel_y']-.12,I['wheel_r'])) for x in [I['front_axle']]+I['rear_axles']],r=.62/(15-1.2)/(9.1/15*2),nose=V((I['length']/2,-1.2,.4)),tail=V((-I['length']/2,-1.2,.4))),open(os.path.join(OUT,'info.json'),'w'))
-for k in range(8):
-    for o,s in wh: o.rotation_euler=(0,math.radians(4.5*k),0 if s>0 else math.pi) if s>0 else (0,math.radians(-4.5*k),math.pi)
+for k in range(24):
+    for o,s in wh: o.rotation_euler=(0,math.radians(15*k*s),0 if s>0 else math.pi)
     R.filepath=os.path.join(OUT,f'w{k}.png'); bpy.ops.render.render(write_still=True)

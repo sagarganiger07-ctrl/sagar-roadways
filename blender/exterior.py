@@ -4,6 +4,7 @@ import bpy, os, sys, math
 import numpy as np
 HERE=os.path.dirname(os.path.abspath(__file__)); bid=sys.argv[1]
 bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE,bid+'.blend')); SC=bpy.context.scene; O={n:bpy.data.objects[n] for n in('shell','details','wheel','cabin')}
+from wheelmarks import mark; mark(O['wheel'])
 SC.render.engine='CYCLES'; pr=bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type='OPTIX'; pr.get_devices()
 for d in pr.devices: d.use=d.type=='OPTIX'
 SC.cycles.device='GPU'; SC.cycles.samples=160

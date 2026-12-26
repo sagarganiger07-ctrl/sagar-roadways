@@ -725,8 +725,13 @@ func _process(dt: float) -> void:
 	for id in buses:
 		var b: Dictionary = buses[id]
 		if b.root.visible:
+			# A coach wheel at speed turns so far per frame that it seems to stand still or run backwards.
+			# Never turn it more than 11 degrees a frame, so the eye can follow it.
+			var gone: float = speed * dt + b.root.position.x - b.get("last_x", b.root.position.x)
+			b.last_x = b.root.position.x
+			b.turn = fposmod(b.get("turn", 0.0) - clampf(gone / b.info.wheel_r, -0.19, 0.19), TAU)
 			for w in b.wheels:
-				var ang: float = -(travel + b.root.position.x) / b.info.wheel_r
+				var ang: float = b.turn
 				w.basis = Basis(Vector3(0, 0, 1), ang) * (Basis(Vector3.UP, PI) if w.get_meta("s") > 0.0 else Basis())
 	var bob := speed / 19.0
 	var sway := Vector3(0, sin(clock * 11.0) * 0.0025 + sin(clock * 3.1) * 0.006, sin(clock * 1.7) * 0.007) * bob

@@ -13,9 +13,9 @@ for x in range(w):
         if x<60 or x>w-60: e*=min(1,min(x,w-1-x)/50)
         if e<1 and px[x,y]<250: px[x,y]=int(px[x,y]*e)
 c.putalpha(al); c.save(O+'/coach.webp',quality=86,method=6)
-F=[Image.open(f'{L}/w{k}.png').convert('RGBA') for k in range(8)]; r=int(I['r']*H*.855); out=[]
+F=[Image.open(f'{L}/w{k}.png').convert('RGBA') for k in range(24)]; r=int(I['r']*H*.855); out=[]
 for n,(u,v) in enumerate(I['wheels']):
-    cx,cy=round(u*W),round((1-v)*H); s=Image.new('RGBA',(16*r,2*r))
+    cx,cy=round(u*W),round((1-v)*H); s=Image.new('RGBA',(48*r,2*r))
     for k,f in enumerate(F): s.paste(f.crop((cx-r,cy-r,cx+r,cy+r)),(2*r*k,0))
     s.save(f'{O}/wheel{n}.webp',quality=84,method=6); out.append(f'<span class="wheel" style="left:{(cx-x0)/w:.3%};top:{(cy-y0)/h:.3%};width:{2*r/w:.3%}"><img src="loading/wheel{n}.webp" alt=""></span>')
 html=f'<div class="coach" id="coach" style="--bw:{w/W:.4f};--bb:{(K-y1)/W:.4f};--ba:{w}/{h}"><img src="loading/coach.webp" alt="">{"".join(out)}</div>'

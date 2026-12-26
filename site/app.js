@@ -211,10 +211,23 @@ const coach = $("#coach"), still = matchMedia("(prefers-reduced-motion:reduce)")
 let shown = -1;
 function progress(p) {      // the coach pulls in from the left and stops mid-road when loading is done
   if (!coach || p <= shown) return;
-  const far = p - Math.max(shown, 0); shown = p;
-  $("#bar").style.width = Math.round(p * 100) + "%";
+  shown = p; $("#bar").style.width = Math.round(p * 100) + "%";
+  const w = coach.offsetWidth, now = new DOMMatrix(getComputedStyle(coach).transform).m41;
+  const stop = p * innerWidth / 2 - (1 - p / 2) * w;
   coach.style.transform = `translateX(calc(${(p * 50).toFixed(1)}vw - ${(100 - p * 50).toFixed(1)}%))`;
-  if (far > .02 && !still) for (const w of coach.querySelectorAll(".wheel img")) w.animate([{ transform: "none", easing: "steps(8)" }, { transform: "translateX(-100%)" }], { duration: 170, iterations: 9 });
+  if (still || stop - now < 2) return;
+  // Wheels roll exactly as far as the coach moves. Slow enough that no frame turns them more than 15 degrees.
+  const wheels = [...coach.querySelectorAll(".wheel img")], r = wheels[0].parentNode.offsetWidth / 2 * .98, turn = (stop - now) / r;
+  const duration = Math.max(500, turn / 7.8 * 1000), n = Math.ceil(duration / 1000 * 60);
+  const at = i => now + (stop - now) * (1 - (1 - i / n) ** 2), roll = [], move = [];
+  for (let i = 0; i <= n; i++) {
+    const f = ((Math.round((at(i) + w) / r / Math.PI * 12) % 24) + 24) % 24;
+    move.push({ transform: `translateX(${at(i).toFixed(2)}px)` });
+    roll.push({ transform: `translateX(${(-f / 24 * 100).toFixed(4)}%)`, easing: "step-end" });
+  }
+  for (const a of coach.getAnimations({ subtree: true })) a.cancel();
+  coach.animate(move, duration);
+  for (const x of wheels) x.animate(roll, { duration, fill: "forwards" });
 }
 
 /* ------------------------------------------------ start */
